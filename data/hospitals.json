@@ -1,0 +1,67 @@
+[
+  {
+    "id": "HOSP-01",
+    "name": "KG Hospital & Post Graduate Medical Institute",
+    "level": "Level-1 Trauma",
+    "lat": 11.0168,
+    "lng": 76.9682,
+    "base_eta_mins": 11,
+    "capabilities": ["neuro_icu", "ct_scan", "ortho_ot", "blood_bank", "ventilator_icu"],
+    "available_icu_beds": 6,
+    "trauma_team_ready": true,
+    "pm_rahat_empanelled": true,
+    "edar_node_active": true
+  },
+  {
+    "id": "HOSP-02",
+    "name": "PSG Hospitals Trauma & Emergency Center",
+    "level": "Level-1 Trauma",
+    "lat": 11.0183,
+    "lng": 77.0098,
+    "base_eta_mins": 15,
+    "capabilities": ["neuro_icu", "ct_scan", "ortho_ot", "blood_bank", "ventilator_icu"],
+    "available_icu_beds": 8,
+    "trauma_team_ready": true,
+    "pm_rahat_empanelled": true,
+    "edar_node_active": true
+  },
+  {
+    "id": "HOSP-03",
+    "name": "Coimbatore Medical College Hospital (CMCH)",
+    "level": "Level-1 Tertiary",
+    "lat": 10.9925,
+    "lng": 76.9605,
+    "base_eta_mins": 14,
+    "capabilities": ["neuro_icu", "ct_scan", "ortho_ot", "blood_bank", "ventilator_icu"],
+    "available_icu_beds": 10,
+    "trauma_team_ready": true,
+    "pm_rahat_empanelled": true,
+    "edar_node_active": true
+  },
+  {
+    "id": "HOSP-04",
+    "name": "GKNM Hospital Emergency & Ortho Unit",
+    "level": "Level-2 Trauma",
+    "lat": 11.0086,
+    "lng": 76.9739,
+    "base_eta_mins": 9,
+    "capabilities": ["ct_scan", "ortho_ot", "blood_bank"],
+    "available_icu_beds": 3,
+    "trauma_team_ready": true,
+    "pm_rahat_empanelled": true,
+    "edar_node_active": true
+  },
+  {
+    "id": "HOSP-05",
+    "name": "Avinashi Road Primary Care & Clinic",
+    "level": "Level-3 Urgent Care",
+    "lat": 11.0315,
+    "lng": 77.0241,
+    "base_eta_mins": 7,
+    "capabilities": ["basic_wound_care", "stabilization"],
+    "available_icu_beds": 0,
+    "trauma_team_ready": false,
+    "pm_rahat_empanelled": false,
+    "edar_node_active": false
+  }
+]

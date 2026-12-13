@@ -1,0 +1,48 @@
+[
+  {
+    "case_id": "CASE-NH544-01",
+    "title": "High-Speed Two-Wheeler vs Truck (NH-544)",
+    "triage_input": {
+      "lat": 11.0221,
+      "lng": 76.9895,
+      "conscious": false,
+      "bleeding": "severe",
+      "breathing": "labored",
+      "mechanism": "high_speed_collision_no_helmet"
+    },
+    "vitals_sequence": [
+      { "incident_id": "INC-108-901", "hr": 124, "sbp": 88, "spo2": 91, "gcs": 8 },
+      { "incident_id": "INC-108-901", "hr": 138, "sbp": 78, "spo2": 87, "gcs": 6 }
+    ]
+  },
+  {
+    "case_id": "CASE-CBE-02",
+    "title": "Car Side-Impact with Limb Fracture & Moderate Bleeding",
+    "triage_input": {
+      "lat": 11.0110,
+      "lng": 76.9710,
+      "conscious": true,
+      "bleeding": "moderate",
+      "breathing": "normal",
+      "mechanism": "vehicle_collision_limb_trauma"
+    },
+    "vitals_sequence": [
+      { "incident_id": "INC-108-902", "hr": 102, "sbp": 112, "spo2": 96, "gcs": 14 }
+    ]
+  },
+  {
+    "case_id": "CASE-CBE-03",
+    "title": "Low-Speed Fender Bender with Minor Abrasion",
+    "triage_input": {
+      "lat": 11.0150,
+      "lng": 76.9650,
+      "conscious": true,
+      "bleeding": "none",
+      "breathing": "normal",
+      "mechanism": "low_speed_impact"
+    },
+    "vitals_sequence": [
+      { "incident_id": "INC-108-903", "hr": 82, "sbp": 122, "spo2": 99, "gcs": 15 }
+    ]
+  }
+]
