@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASHOKA-108 — Zero-App Triage & Capability Router</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>ASHOKA-108</h1>
+      <p class="subtitle">Zero-App Bystander Triage &bull; Capability Router &bull; e-DAR &amp; PM-RAHAT</p>
+    </div>
+    <span id="api-status" class="badge badge-neutral">API: Checking...</span>
+  </header>
+
+  <main class="container">
+    <!-- Preset Demo Scenarios -->
+    <section class="card">
+      <div class="section-head">
+        <h2>Quick Demo Scenarios</h2>
+        <span class="hint">Load realistic crash inputs</span>
+      </div>
+      <div class="preset-row">
+        <button type="button" class="btn btn-secondary" onclick="loadPreset('red')">
+          RED: NH-544 No-Helmet Crash
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="loadPreset('yellow')">
+          YELLOW: Limb &amp; Moderate Bleed
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="loadPreset('green')">
+          GREEN: Low-Speed Fender Bender
+        </button>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <!-- 1. Bystander Triage Form -->
+      <section class="card">
+        <h2>1. Bystander Triage</h2>
+        <form id="triage-form">
+          <div class="row-2">
+            <label>
+              Latitude
+              <input type="number" step="0.0001" id="lat" value="11.0221" required />
+            </label>
+            <label>
+              Longitude
+              <input type="number" step="0.0001" id="lng" value="76.9895" required />
+            </label>
+          </div>
+
+          <label>
+            Victim Conscious?
+            <select id="conscious">
+              <option value="false" selected>No (Unconscious / Drowsy)</option>
+              <option value="true">Yes (Alert / Responsive)</option>
+            </select>
+          </label>
+
+          <label>
+            Visible Bleeding
+            <select id="bleeding">
+              <option value="severe" selected>Severe (Heavy / Spurting)</option>
+              <option value="moderate">Moderate</option>
+              <option value="none">None / Minor</option>
+            </select>
+          </label>
+
+          <label>
+            Breathing Status
+            <select id="breathing">
+              <option value="labored" selected>Labored / Distressed</option>
+              <option value="normal">Normal</option>
+              <option value="absent">Absent / Not Breathing</option>
+            </select>
+          </label>
+
+          <label>
+            Crash Mechanism
+            <input type="text" id="mechanism" value="high_speed_collision_no_helmet" required />
+          </label>
+
+          <button type="submit" class="btn btn-primary full-width">
+            Run Triage &amp; Route Hospital
+          </button>
+        </form>
+      </section>
+
+      <!-- 2. In-Transit Vitals Telemetry -->
+      <section class="card">
+        <h2>2. Ambulance Vitals Telemetry</h2>
+        <form id="vitals-form">
+          <label>
+            Active Incident ID
+            <input type="text" id="incident-id" value="INC-108-901" required />
+          </label>
+
+          <div class="row-2">
+            <label>
+              Heart Rate (HR bpm)
+              <input type="number" id="hr" value="124" min="20" max="250" required />
+            </label>
+            <label>
+              Systolic BP (SBP mmHg)
+              <input type="number" id="sbp" value="88" min="40" max="260" required />
+            </label>
+          </div>
+
+          <div class="row-2">
+            <label>
+              SpO2 (%)
+              <input type="number" id="spo2" value="91" min="40" max="100" required />
+            </label>
+            <label>
+              GCS Score (3-15)
+              <input type="number" id="gcs" value="8" min="3" max="15" required />
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-danger full-width">
+            Stream Vitals &amp; Check Shock Index
+          </button>
+        </form>
+
+        <div id="vitals-result" class="output-box empty-state">
+          Submit vitals to evaluate Shock Index and ER resuscitation alert.
+        </div>
+      </section>
+    </div>
+
+    <!-- 3. Triage Decision, Ranked Hospitals & e-DAR / PM-RAHAT -->
+    <section class="card">
+      <h2>3. Capability-Matched Hospitals &amp; Pre-Alerts</h2>
+      <div id="triage-result" class="output-box empty-state">
+        Run triage above to see severity classification, top-3 hospitals, e-DAR ID, and PM-RAHAT status.
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
