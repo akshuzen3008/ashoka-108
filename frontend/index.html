@@ -3,142 +3,633 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ASHOKA-108 — Zero-App Triage & Capability Router</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>LifeBand — Hospital Locator, Road Route &amp; Ambulance Tracker</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <style>
+    :root {
+      --bg: #0b1411;
+      --panel: #111f1a;
+      --panel-2: #172923;
+      --border: #243e35;
+      --text: #eef5f2;
+      --muted: #93aba2;
+      --accent: #10b981;
+      --danger: #dc2626;
+      --warn: #d97706;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top left, rgba(16, 185, 129, 0.12), transparent 42%), var(--bg);
+      color: var(--text);
+      padding: 18px;
+    }
+
+    .stage {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .stage { grid-template-columns: 1fr; }
+    }
+
+    .phone, .dashboard {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .phone { border-width: 2px; border-radius: 26px; }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      padding: 7px 8px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .seg-btn.active { background: var(--panel-2); color: var(--text); }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 9px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-family: inherit;
+    }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      color: #fff;
+      margin-top: 6px;
+    }
+
+    .btn-red { background: var(--danger); }
+    .btn-green { background: var(--accent); color: #052e22; }
+    .btn-sec { background: var(--panel-2); border-color: var(--border); color: var(--text); }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1100px) {
+      .dash-grid { grid-template-columns: 1fr; }
+    }
+
+    .dash-form, .result-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .checks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 8px;
+      margin-bottom: 10px;
+      font-size: 0.75rem;
+    }
+
+    .checks label {
+      flex-direction: row;
+      align-items: center;
+      gap: 5px;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .checks input { width: auto; }
+
+    #route-map {
+      height: 300px;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin: 10px 0;
+      z-index: 1;
+    }
+
+    .telemetry-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+
+    .warn-box {
+      background: rgba(217, 119, 6, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      margin: 8px 0;
+    }
+
+    .countdown-card {
+      text-align: center;
+      padding: 18px 12px;
+      border-radius: 14px;
+      background: rgba(220, 38, 38, 0.14);
+      border: 1px solid rgba(220, 38, 38, 0.45);
+    }
+
+    .countdown-sec { font-size: 2.6rem; font-weight: 800; color: #fca5a5; }
+    .sent-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 0.82rem; margin-top: 8px; }
+    .hidden { display: none; }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div>
-      <h1>ASHOKA-108</h1>
-      <p class="subtitle">Zero-App Bystander Triage &bull; Capability Router &bull; e-DAR &amp; PM-RAHAT</p>
-    </div>
-    <span id="api-status" class="badge badge-neutral">API: Checking...</span>
-  </header>
-
-  <main class="container">
-    <!-- Preset Demo Scenarios -->
-    <section class="card">
-      <div class="section-head">
-        <h2>Quick Demo Scenarios</h2>
-        <span class="hint">Load realistic crash inputs</span>
+  <div class="stage">
+    <!-- PHONE SIMULATOR -->
+    <section class="phone">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span><strong>LifeBand</strong> &middot; phone</span>
+        <span id="gps-status" style="font-size:0.72rem; color:var(--muted);">GPS ready</span>
       </div>
-      <div class="preset-row">
-        <button type="button" class="btn btn-secondary" onclick="loadPreset('red')">
-          RED: NH-544 No-Helmet Crash
-        </button>
-        <button type="button" class="btn btn-secondary" onclick="loadPreset('yellow')">
-          YELLOW: Limb &amp; Moderate Bleed
-        </button>
-        <button type="button" class="btn btn-secondary" onclick="loadPreset('green')">
-          GREEN: Low-Speed Fender Bender
-        </button>
+
+      <div class="segmented">
+        <button type="button" id="m-auto" class="seg-btn active" onclick="setMode('auto_alert')">Auto-alert mode</button>
+        <button type="button" id="m-bystander" class="seg-btn" onclick="setMode('bystander')">Bystander mode</button>
       </div>
-    </section>
 
-    <div class="grid-2">
-      <!-- 1. Bystander Triage Form -->
-      <section class="card">
-        <h2>1. Bystander Triage</h2>
-        <form id="triage-form">
-          <div class="row-2">
-            <label>
-              Latitude
-              <input type="number" step="0.0001" id="lat" value="11.0221" required />
-            </label>
-            <label>
-              Longitude
-              <input type="number" step="0.0001" id="lng" value="76.9895" required />
-            </label>
-          </div>
+      <div id="p-form">
+        <label>
+          Case ID
+          <input type="text" id="p-case" value="demo-1" />
+        </label>
 
-          <label>
-            Victim Conscious?
-            <select id="conscious">
-              <option value="false" selected>No (Unconscious / Drowsy)</option>
-              <option value="true">Yes (Alert / Responsive)</option>
-            </select>
-          </label>
+        <label>
+          Demo scenario
+          <select id="p-scenario" onchange="applyScenario()">
+            <option value="demo-1" selected>Head injury: nearest hospital lacks a trauma...</option>
+            <option value="demo-2">Fracture: nearest orthopaedic hospital</option>
+          </select>
+        </label>
 
-          <label>
-            Visible Bleeding
-            <select id="bleeding">
-              <option value="severe" selected>Severe (Heavy / Spurting)</option>
-              <option value="moderate">Moderate</option>
-              <option value="none">None / Minor</option>
-            </select>
-          </label>
-
-          <label>
-            Breathing Status
-            <select id="breathing">
-              <option value="labored" selected>Labored / Distressed</option>
-              <option value="normal">Normal</option>
-              <option value="absent">Absent / Not Breathing</option>
-            </select>
-          </label>
-
-          <label>
-            Crash Mechanism
-            <input type="text" id="mechanism" value="high_speed_collision_no_helmet" required />
-          </label>
-
-          <button type="submit" class="btn btn-primary full-width">
-            Run Triage &amp; Route Hospital
-          </button>
-        </form>
-      </section>
-
-      <!-- 2. In-Transit Vitals Telemetry -->
-      <section class="card">
-        <h2>2. Ambulance Vitals Telemetry</h2>
-        <form id="vitals-form">
-          <label>
-            Active Incident ID
-            <input type="text" id="incident-id" value="INC-108-901" required />
-          </label>
-
-          <div class="row-2">
-            <label>
-              Heart Rate (HR bpm)
-              <input type="number" id="hr" value="124" min="20" max="250" required />
-            </label>
-            <label>
-              Systolic BP (SBP mmHg)
-              <input type="number" id="sbp" value="88" min="40" max="260" required />
-            </label>
-          </div>
-
-          <div class="row-2">
-            <label>
-              SpO2 (%)
-              <input type="number" id="spo2" value="91" min="40" max="100" required />
-            </label>
-            <label>
-              GCS Score (3-15)
-              <input type="number" id="gcs" value="8" min="3" max="15" required />
-            </label>
-          </div>
-
-          <button type="submit" class="btn btn-danger full-width">
-            Stream Vitals &amp; Check Shock Index
-          </button>
-        </form>
-
-        <div id="vitals-result" class="output-box empty-state">
-          Submit vitals to evaluate Shock Index and ER resuscitation alert.
+        <label>Location (lat, lng)</label>
+        <div class="row-2">
+          <input type="number" step="0.0001" id="p-lat" value="11.044" />
+          <input type="number" step="0.0001" id="p-lng" value="76.982" />
         </div>
-      </section>
-    </div>
+        <button type="button" class="btn btn-sec" onclick="usePhoneGPS()">Use this phone's GPS</button>
 
-    <!-- 3. Triage Decision, Ranked Hospitals & e-DAR / PM-RAHAT -->
-    <section class="card">
-      <h2>3. Capability-Matched Hospitals &amp; Pre-Alerts</h2>
-      <div id="triage-result" class="output-box empty-state">
-        Run triage above to see severity classification, top-3 hospitals, e-DAR ID, and PM-RAHAT status.
+        <label style="margin-top:8px;">
+          What happened? (Injury note)
+          <textarea id="p-note" rows="2">Bike hit by lorry, rider unconscious, bleeding from ear</textarea>
+        </label>
+
+        <button type="button" id="p-btn" class="btn btn-red" onclick="startCrash()">Simulate crash detected</button>
+      </div>
+
+      <div id="p-countdown" class="countdown-card hidden">
+        <div style="font-size:0.8rem; color:#fecaca;">Crash detected. Alert in</div>
+        <div id="p-sec" class="countdown-sec">15</div>
+        <div style="font-size:0.75rem; color:var(--muted); margin-bottom:8px;">seconds</div>
+        <button type="button" class="btn btn-sec" onclick="cancelCrash()">I'm OK: Cancel</button>
+        <button type="button" class="btn btn-red" onclick="routeAndTrack()">Send now</button>
+      </div>
+
+      <div id="p-sent" class="sent-card hidden"></div>
+    </section>
+
+    <!-- HOSPITAL DASHBOARD & ROUTE TRACKER -->
+    <section class="dashboard">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--border); font-size:0.82rem; color:var(--muted);">
+        <span>hospital dashboard &middot; ambulance route tracker</span>
+        <span id="backend-tag">Backend :8000 (auto-fallback)</span>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-form">
+          <label>
+            Case ID
+            <input type="text" id="d-case" value="demo-1" />
+          </label>
+
+          <div class="row-2">
+            <label>Latitude <input type="number" step="0.0001" id="d-lat" value="11.044" /></label>
+            <label>Longitude <input type="number" step="0.0001" id="d-lng" value="76.982" /></label>
+          </div>
+
+          <div class="row-2" style="margin-bottom:8px;">
+            <button type="button" class="btn btn-sec" style="margin:0; padding:6px; font-size:0.74rem;" onclick="useDashboardGPS()">Use my location</button>
+            <button type="button" class="btn btn-sec" style="margin:0; padding:6px; font-size:0.74rem;" onclick="syncFromPhone()">Sync alert GPS</button>
+          </div>
+
+          <label>
+            Note from the scene
+            <textarea id="d-note" rows="2">Bike hit by lorry, rider unconscious, bleeding from ear</textarea>
+          </label>
+
+          <div class="checks">
+            <label><input type="checkbox" id="f-head" checked /> Head injury</label>
+            <label><input type="checkbox" id="f-unconscious" checked /> Unconscious</label>
+            <label><input type="checkbox" id="f-bleeding" checked /> Bleeding</label>
+            <label><input type="checkbox" id="f-fracture" /> Fracture</label>
+          </div>
+
+          <button type="button" class="btn btn-green" onclick="routeAndTrack()">Find hospital &amp; route</button>
+          <button type="button" id="track-btn" class="btn btn-sec" onclick="toggleAmbulanceTracking()">Start ambulance tracking</button>
+        </div>
+
+        <div class="result-box">
+          <div id="route-summary">
+            <strong>Routing &amp; Ambulance Route</strong>
+            <div style="color:var(--muted); font-size:0.82rem; margin-top:4px;">
+              Trigger a crash or click <strong>Find hospital &amp; route</strong> to locate the nearest capable hospital and draw the road route.
+            </div>
+          </div>
+
+          <div id="route-map"></div>
+
+          <div class="telemetry-bar">
+            <span id="amb-status">Ambulance: Standby</span>
+            <span id="amb-remaining">Remaining: --</span>
+            <span id="amb-eta">ETA: --</span>
+          </div>
+        </div>
       </div>
     </section>
-  </main>
+  </div>
 
-  <script src="app.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    const API_BASE = "http://127.0.0.1:8000";
+
+    const HOSPITALS = [
+      { id: "H2", name: "Sample Neuro Institute", lat: 11.0442, lng: 76.9823, caps: ["neuro_obs"], speedKmph: 35 },
+      { id: "H1", name: "Sample Trauma Centre (Level 1)", lat: 11.0215, lng: 76.9685, caps: ["head_injury", "unconscious", "bleeding", "fracture"], speedKmph: 34 },
+      { id: "H3", name: "Sample District Hospital (Level 2)", lat: 10.9965, lng: 76.9645, caps: ["fracture", "ortho"], speedKmph: 32 },
+      { id: "H4", name: "Sample Multi-Specialty Hospital (Level 1)", lat: 11.0850, lng: 77.0420, caps: ["head_injury", "unconscious", "bleeding", "fracture"], speedKmph: 36 }
+    ];
+
+    let mode = "auto_alert";
+    let countdownTimer = null;
+    let secLeft = 15;
+
+    let map = null;
+    let routeLayer = null;
+    let markersLayer = null;
+    let ambulanceMarker = null;
+    let routeCoords = [];
+    let totalRouteKm = 0;
+    let baseEtaMins = 0;
+    let ambStepIndex = 0;
+    let ambTimer = null;
+
+    function initMap() {
+      if (map) return;
+      map = L.map("route-map").setView([11.03, 76.975], 12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap"
+      }).addTo(map);
+      markersLayer = L.layerGroup().addTo(map);
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const toRad = (d) => (d * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById("m-auto").classList.toggle("active", m === "auto_alert");
+      document.getElementById("m-bystander").classList.toggle("active", m === "bystander");
+      document.getElementById("p-btn").textContent =
+        m === "auto_alert" ? "Simulate crash detected" : "Send alert as bystander";
+    }
+
+    function applyScenario() {
+      const s = document.getElementById("p-scenario").value;
+      const cfg =
+        s === "demo-1"
+          ? { caseId: "demo-1", lat: 11.044, lng: 76.982, note: "Bike hit by lorry, rider unconscious, bleeding from ear", head: true, unc: true, bleed: true, frac: false }
+          : { caseId: "demo-2", lat: 10.993, lng: 76.962, note: "Fracture", head: false, unc: false, bleed: false, frac: true };
+
+      ["p-case", "d-case"].forEach((id) => (document.getElementById(id).value = cfg.caseId));
+      ["p-lat", "d-lat"].forEach((id) => (document.getElementById(id).value = cfg.lat));
+      ["p-lng", "d-lng"].forEach((id) => (document.getElementById(id).value = cfg.lng));
+      ["p-note", "d-note"].forEach((id) => (document.getElementById(id).value = cfg.note));
+      document.getElementById("f-head").checked = cfg.head;
+      document.getElementById("f-unconscious").checked = cfg.unc;
+      document.getElementById("f-bleeding").checked = cfg.bleed;
+      document.getElementById("f-fracture").checked = cfg.frac;
+    }
+
+    function syncFromPhone() {
+      document.getElementById("d-case").value = document.getElementById("p-case").value;
+      document.getElementById("d-lat").value = document.getElementById("p-lat").value;
+      document.getElementById("d-lng").value = document.getElementById("p-lng").value;
+      document.getElementById("d-note").value = document.getElementById("p-note").value;
+    }
+
+    function usePhoneGPS() {
+      const el = document.getElementById("gps-status");
+      if (!navigator.geolocation) { el.textContent = "No GPS API"; return; }
+      el.textContent = "Locating...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = Number(pos.coords.latitude.toFixed(4));
+          const lng = Number(pos.coords.longitude.toFixed(4));
+          document.getElementById("p-lat").value = lat;
+          document.getElementById("p-lng").value = lng;
+          document.getElementById("d-lat").value = lat;
+          document.getElementById("d-lng").value = lng;
+          el.textContent = `${lat}, ${lng}`;
+        },
+        () => { el.textContent = "GPS denied"; }
+      );
+    }
+
+    function useDashboardGPS() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition((pos) => {
+        document.getElementById("d-lat").value = Number(pos.coords.latitude.toFixed(4));
+        document.getElementById("d-lng").value = Number(pos.coords.longitude.toFixed(4));
+      });
+    }
+
+    function startCrash() {
+      clearInterval(countdownTimer);
+      syncFromPhone();
+      if (mode === "bystander") {
+        routeAndTrack();
+        return;
+      }
+      secLeft = 15;
+      document.getElementById("p-sec").textContent = secLeft;
+      document.getElementById("p-form").classList.add("hidden");
+      document.getElementById("p-sent").classList.add("hidden");
+      document.getElementById("p-countdown").classList.remove("hidden");
+      countdownTimer = setInterval(() => {
+        secLeft -= 1;
+        document.getElementById("p-sec").textContent = secLeft;
+        if (secLeft <= 0) {
+          clearInterval(countdownTimer);
+          routeAndTrack();
+        }
+      }, 1000);
+    }
+
+    function cancelCrash() {
+      clearInterval(countdownTimer);
+      document.getElementById("p-countdown").classList.add("hidden");
+      document.getElementById("p-form").classList.remove("hidden");
+      const sent = document.getElementById("p-sent");
+      sent.classList.remove("hidden");
+      sent.innerHTML = `<strong>Alert cancelled</strong><div style="color:var(--muted);">Stopped during 15s window.</div>`;
+    }
+
+    function computeRouting(lat, lng, note, flags) {
+      const needed = new Set(flags);
+      const low = note.toLowerCase();
+      if (low.includes("head") || low.includes("ear")) needed.add("head_injury");
+      if (low.includes("unconscious")) needed.add("unconscious");
+      if (low.includes("bleed")) needed.add("bleeding");
+      if (low.includes("fracture")) needed.add("fracture");
+      if (!needed.size) needed.add("fracture");
+
+      const list = HOSPITALS.map((h) => {
+        const dist = Number(haversineKm(lat, lng, h.lat, h.lng).toFixed(2));
+        const eta = Math.max(1, Math.round((dist / h.speedKmph) * 60));
+        const canTreat = [...needed].every((c) => h.caps.includes(c));
+        return { ...h, distance_km: dist, eta_mins: eta, canTreat };
+      }).sort((a, b) => a.distance_km - b.distance_km);
+
+      const skipped = [];
+      const capable = [];
+      for (const item of list) {
+        if (!item.canTreat && !capable.length) {
+          skipped.push(item);
+        } else {
+          capable.push(item);
+        }
+      }
+      const selected = capable[0] || list[0];
+      return { selected, skipped };
+    }
+
+    async function fetchRoadRoute(startLat, startLng, endLat, endLng) {
+      try {
+        const url = `https://router.project-osrm.org/route/v1/driving/${startLng},${startLat};${endLng},${endLat}?overview=full&geometries=geojson`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error();
+        const json = await res.json();
+        const route = json.routes && json.routes[0];
+        if (route && route.geometry && Array.isArray(route.geometry.coordinates)) {
+          return {
+            coords: route.geometry.coordinates.map(([lng, lat]) => [lat, lng]),
+            distKm: Number((route.distance / 1000).toFixed(2)),
+            etaMins: Math.max(1, Math.round(route.duration / 60))
+          };
+        }
+      } catch {
+        // Fallback straight-line segment if OSRM is unreachable
+      }
+      const fallbackDist = Number(haversineKm(startLat, startLng, endLat, endLng).toFixed(2));
+      return {
+        coords: [
+          [startLat, startLng],
+          [endLat, endLng]
+        ],
+        distKm: fallbackDist,
+        etaMins: Math.max(1, Math.round((fallbackDist / 34) * 60))
+      };
+    }
+
+    async function routeAndTrack() {
+      clearInterval(countdownTimer);
+      stopAmbulanceLoop();
+      document.getElementById("p-countdown").classList.add("hidden");
+      document.getElementById("p-form").classList.remove("hidden");
+
+      const caseId = document.getElementById("d-case").value.trim() || "demo-1";
+      const lat = parseFloat(document.getElementById("d-lat").value);
+      const lng = parseFloat(document.getElementById("d-lng").value);
+      const note = document.getElementById("d-note").value.trim();
+      const flags = [];
+      if (document.getElementById("f-head").checked) flags.push("head_injury");
+      if (document.getElementById("f-unconscious").checked) flags.push("unconscious");
+      if (document.getElementById("f-bleeding").checked) flags.push("bleeding");
+      if (document.getElementById("f-fracture").checked) flags.push("fracture");
+
+      const { selected, skipped } = computeRouting(lat, lng, note, flags);
+      const road = await fetchRoadRoute(lat, lng, selected.lat, selected.lng);
+
+      routeCoords = road.coords;
+      totalRouteKm = road.distKm;
+      baseEtaMins = road.etaMins;
+      ambStepIndex = 0;
+
+      const sent = document.getElementById("p-sent");
+      sent.classList.remove("hidden");
+      sent.innerHTML = `
+        <div style="color:#6ee7b7; font-weight:700;">Alert sent &middot; ${caseId}</div>
+        <div style="margin-top:4px;"><strong>${selected.name}</strong></div>
+        <div>Road dist: <strong>${road.distKm} km</strong> &middot; ETA: <strong>${road.etaMins} mins</strong></div>
+      `;
+
+      const skippedHtml = skipped
+        .map((s) => `<div class="warn-box">Skipped nearest (${s.name}, ${s.distance_km} km): lacks required trauma care.</div>`)
+        .join("");
+
+      document.getElementById("route-summary").innerHTML = `
+        <div style="font-size:0.78rem; color:var(--muted);">Case ${caseId} &middot; Nearest capable hospital</div>
+        <h3 style="margin:3px 0;">${selected.name}</h3>
+        <div style="font-size:0.83rem;">Road distance: <strong>${road.distKm} km</strong> &middot; Est. drive ETA: <strong>${road.etaMins} mins</strong></div>
+        ${skippedHtml}
+      `;
+
+      initMap();
+      markersLayer.clearLayers();
+      if (routeLayer) map.removeLayer(routeLayer);
+      if (ambulanceMarker) map.removeLayer(ambulanceMarker);
+
+      L.circleMarker([lat, lng], { radius: 8, color: "#fff", fillColor: "#ef4444", fillOpacity: 1 })
+        .bindPopup("Crash Site")
+        .addTo(markersLayer);
+
+      skipped.forEach((s) => {
+        L.circleMarker([s.lat, s.lng], { radius: 7, color: "#94a3b8", fillColor: "#475569", fillOpacity: 0.9 })
+          .bindPopup(`${s.name} (Skipped)`)
+          .addTo(markersLayer);
+      });
+
+      L.circleMarker([selected.lat, selected.lng], { radius: 9, color: "#fff", fillColor: "#10b981", fillOpacity: 1 })
+        .bindPopup(`${selected.name} (Selected)`)
+        .addTo(markersLayer);
+
+      routeLayer = L.polyline(routeCoords, { color: "#10b981", weight: 5, opacity: 0.9 }).addTo(map);
+      map.fitBounds(routeLayer.getBounds(), { padding: [24, 24] });
+
+      ambulanceMarker = L.circleMarker(routeCoords[0], {
+        radius: 8,
+        color: "#052e22",
+        fillColor: "#fde047",
+        fillOpacity: 1
+      })
+        .bindPopup("Ambulance")
+        .addTo(markersLayer);
+
+      updateTelemetryReadout(0);
+      startAmbulanceLoop();
+    }
+
+    function updateTelemetryReadout(progress) {
+      const clamped = Math.min(1, Math.max(0, progress));
+      const remKm = Math.max(0, totalRouteKm * (1 - clamped)).toFixed(2);
+      const remEta = Math.max(0, Math.ceil(baseEtaMins * (1 - clamped)));
+      document.getElementById("amb-status").textContent =
+        clamped >= 1 ? "Ambulance: Arrived at hospital" : "Ambulance: En route to hospital";
+      document.getElementById("amb-remaining").textContent = `Remaining: ${remKm} km`;
+      document.getElementById("amb-eta").textContent = `ETA: ${remEta} min`;
+    }
+
+    function startAmbulanceLoop() {
+      stopAmbulanceLoop();
+      if (routeCoords.length < 2) return;
+      document.getElementById("track-btn").textContent = "Pause ambulance tracking";
+      ambTimer = setInterval(() => {
+        ambStepIndex += 1;
+        if (ambStepIndex >= routeCoords.length) {
+          ambStepIndex = routeCoords.length - 1;
+          ambulanceMarker.setLatLng(routeCoords[ambStepIndex]);
+          updateTelemetryReadout(1);
+          stopAmbulanceLoop();
+          return;
+        }
+        ambulanceMarker.setLatLng(routeCoords[ambStepIndex]);
+        updateTelemetryReadout(ambStepIndex / (routeCoords.length - 1));
+      }, 350);
+    }
+
+    function stopAmbulanceLoop() {
+      clearInterval(ambTimer);
+      ambTimer = null;
+      document.getElementById("track-btn").textContent = "Start ambulance tracking";
+    }
+
+    function toggleAmbulanceTracking() {
+      if (!routeCoords.length) {
+        routeAndTrack();
+        return;
+      }
+      if (ambTimer) {
+        stopAmbulanceLoop();
+        document.getElementById("amb-status").textContent = "Ambulance: Paused";
+      } else {
+        if (ambStepIndex >= routeCoords.length - 1) ambStepIndex = 0;
+        startAmbulanceLoop();
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", initMap);
+  </script>
 </body>
 </html>
