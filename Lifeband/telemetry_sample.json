@@ -1,0 +1,16 @@
+{
+  "case_id": "demo-1",
+  "mode": "auto_alert",
+  "lat": 11.044,
+  "lng": 76.982,
+  "note": "Bike hit by lorry, rider unconscious, bleeding from ear",
+  "flags": ["head_injury", "unconscious", "bleeding"],
+  "cancelled": false,
+  "telemetry": {
+    "impact_g": 6.8,
+    "tilt_deg": 62.0,
+    "pulse_bpm": 126,
+    "spo2_pct": 88,
+    "source": "lifeband_ble"
+  }
+}

@@ -101,15 +101,24 @@ def derive_capabilities(note: str, flags: List[str]) -> List[str]:
     return sorted(caps)
 
 
+class LifeBandTelemetry(BaseModel):
+    impact_g: Optional[float] = None
+    tilt_deg: Optional[float] = None
+    pulse_bpm: Optional[int] = None
+    spo2_pct: Optional[int] = None
+    source: str = "lifeband_ble"
+
+
 class RoutePayload(BaseModel):
     case_id: str = "demo-1"
     mode: str = "auto_alert"
-    lat: float = 11.0168
-    lng: float = 76.9682
+    lat: float = 11.044
+    lng: float = 76.982
     note: str = "Bike hit by lorry, rider unconscious, bleeding from ear"
     flags: List[str] = ["head_injury", "unconscious", "bleeding"]
     severity: Optional[str] = None
     cancelled: bool = False
+    telemetry: Optional[LifeBandTelemetry] = None
 
 
 @app.get("/health")
@@ -178,6 +187,7 @@ def route_incident(payload: RoutePayload):
         "case_id": payload.case_id,
         "mode": payload.mode,
         "severity": severity,
+        "telemetry": payload.telemetry.model_dump() if payload.telemetry else None,
         "needed_capabilities": needed,
         "selected_hospital": selected,
         "skipped_nearest": skipped_nearest,
